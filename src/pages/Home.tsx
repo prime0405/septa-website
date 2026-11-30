@@ -186,7 +186,7 @@ export default function Home() {
             className="pointer-events-none absolute inset-[-6%]"
           >
             <img
-              src="https://www.gevernova.com/grid-solutions/sites/default/files/2025-12/header-bg.jpg"
+              src="https://images.pexels.com/photos/4508751/pexels-photo-4508751.jpeg?auto=compress&cs=tinysrgb&w=1800"
               alt=""
               decoding="async"
               fetchPriority="high"
