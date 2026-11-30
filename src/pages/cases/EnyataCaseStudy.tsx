@@ -78,9 +78,6 @@ export default function EnyataCaseStudy({ study }: { study: UseCase }) {
       <section className="relative isolate overflow-hidden bg-brand-pearl text-white">
         <AnimatedCaseBackdrop variant="dark" />
         <div className="wrap relative z-10 py-9 sm:py-12 lg:py-14">
-          <ScrollReveal style="soft" className="mb-10 sm:mb-14">
-            
-          </ScrollReveal>
 
           <div className="grid items-center gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
             <div className="max-w-2xl">
