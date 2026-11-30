@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, Compass } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Compass } from "lucide-react";
 import type { ServiceContent } from "../../data/services";
 import { cn } from "../../lib/cn";
 import { Button } from "../ui/Button";
@@ -391,14 +391,7 @@ export function ServiceTemplate({ page, crumbs }: { page: ServiceContent; crumbs
         <ServiceMotionField slug={page.slug} />
 
         <div className="wrap relative py-11 sm:py-14 lg:py-16">
-          {crumbs.length ? <nav aria-label="Breadcrumb" className="mb-8">
-            <ol className="flex flex-wrap items-center gap-2 font-sans text-[0.7rem] uppercase tracking-wider text-white/55">
-              {crumbs.map((crumb, index) => <li key={crumb.label} className="flex items-center gap-2">
-                {index > 0 ? <ChevronRight className="size-3" aria-hidden /> : null}
-                {crumb.to ? <Link to={crumb.to} className="transition-colors hover:text-brand-mint">{crumb.label}</Link> : <span className="text-white">{crumb.label}</span>}
-              </li>)}
-            </ol>
-          </nav> : null}
+          {crumbs.length ?  : null}
           <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-10">
             <div className="max-w-3xl">
               <div className="mb-5 inline-flex items-center gap-3">
