@@ -470,13 +470,28 @@ export function ServiceTemplate({ page, crumbs }: { page: ServiceContent; crumbs
               </figure>
               <div className="septa-orbit__cards">
                 {page.whyChoose.map((item, index) => {
-                  const angle = -90 + (360 / page.whyChoose.length) * index;
+                  const angle = (360 / page.whyChoose.length) * index;
                   return (
                     <div
                       key={item.title}
                       className="septa-orbit__item"
                       style={{ "--orbit-angle": `${angle}deg`, "--orbit-index": index } as CSSProperties}
                     >
+                      <svg
+                        className="septa-orbit__tentacle"
+                        viewBox="0 0 220 220"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          className="septa-orbit__tentacle-main"
+                          d="M110 0 C96 34 124 55 110 84 C96 116 125 151 110 220"
+                        />
+                        <path
+                          className="septa-orbit__tentacle-highlight"
+                          d="M110 0 C96 34 124 55 110 84 C96 116 125 151 110 220"
+                        />
+                      </svg>
                       <Link
                         to={item.href ?? "#core-services"}
                         className="septa-orbit__card group"
