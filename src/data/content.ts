@@ -39,8 +39,8 @@ export const landingBlocks: LandingBlock[] = [
       "We use AI to accelerate product development, helping you turn your ideas into market-ready products in 1–2 weeks. From concept to launch, we combine AI, product strategy, and engineering that solve user problems and support your business growth.",
     cta: "Explore AI Product Development",
     to: "/services/ai-product-development",
-    image: "https://artinosn.com/img/focus_dev.png",
-    alt: "Software developers reviewing AI model architecture, code and performance visualisations across large displays",
+    image: "https://images.pexels.com/photos/36706460/pexels-photo-36706460.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    alt: "A software developer working across multiple monitors in a modern engineering workspace",
   },
   {
     key: "traditional",
@@ -50,8 +50,8 @@ export const landingBlocks: LandingBlock[] = [
       "We turn ideas into intelligent products that solve real problems, delight users, and drive growth, powered by smart strategy, and thoughtful design.",
     cta: "Build with us",
     to: "/case-studies",
-    image: "https://www.mujteknify.com/how-we-work-discovery.png",
-    alt: "An African product team reviewing interface wireframes and user flows during a development workshop",
+    image: "https://images.pexels.com/photos/4974920/pexels-photo-4974920.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    alt: "Two developers reviewing code and working through a product build together",
   },
   {
     key: "talent",
@@ -61,8 +61,8 @@ export const landingBlocks: LandingBlock[] = [
       "Connecting you with top tech talents to fuel innovation and accelerate growth.",
     cta: "Hire Top Tech Talents Now",
     to: "/services/talent-solution",
-    image: "https://www.almohandiss.com/covers/carrieres-ingenieur-afrique.webp",
-    alt: "An African software engineer working at a modern development workstation",
+    image: "https://images.pexels.com/photos/30688591/pexels-photo-30688591.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    alt: "A professional interview in a modern Lagos office, with a candidate speaking to a hiring manager",
   },
 ];
 
