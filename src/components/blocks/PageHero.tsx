@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Eyebrow } from "../ui/primitives";
 import type { BgTheme } from "../../lib/bgThemes";
@@ -11,7 +9,6 @@ export function PageHero({
   eyebrow,
   title,
   lead,
-  crumbs = [],
   actions,
   aside,
   meta,
