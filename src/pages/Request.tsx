@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { RequestWizard } from "../components/forms/RequestWizard";
 import { IntegrationNotice } from "../components/blocks/LaunchNote";
@@ -37,12 +37,7 @@ export default function Request() {
         </div>
 
         <div className="wrap relative py-10 sm:py-12 lg:py-14">
-          <nav aria-label="Breadcrumb" className="mb-8">
-            <ol className="flex flex-wrap items-center gap-2 font-sans text-[0.7rem] uppercase tracking-wider text-white/55">
-              <li><Link to={paths.home()} className="transition-colors hover:text-brand-mint">Home</Link></li>
-              <li className="flex items-center gap-2"><ChevronRight className="size-3" aria-hidden /><span className="text-white">Request a service</span></li>
-            </ol>
-          </nav>
+          
 
           <div className="max-w-3xl">
             <p className="mb-5 font-sans text-xs uppercase tracking-[0.2em] text-brand-mint">Start a conversation</p>
