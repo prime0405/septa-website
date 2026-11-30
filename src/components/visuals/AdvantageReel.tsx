@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 import { BadgeCheck, Brain, Layers, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { advantagePillars } from "../../data/content";
@@ -41,11 +41,11 @@ export function AdvantageReel() {
   const reduce = useReducedMotion();
   const current = rows[active] ?? rows[0];
 
-  const reveal = {
+  const reveal: Variants = {
     hidden: { opacity: 0, y: reduce ? 0 : 24 },
     visible: { opacity: 1, y: 0, transition: { duration: reduce ? 0 : 0.65, ease: [0.22, 1, 0.36, 1], staggerChildren: reduce ? 0 : 0.1 } },
   };
-  const itemReveal = {
+  const itemReveal: Variants = {
     hidden: { opacity: 0, y: reduce ? 0 : 18, scale: reduce ? 1 : 0.98 },
     visible: { opacity: 1, y: 0, scale: 1, transition: { duration: reduce ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] } },
   };

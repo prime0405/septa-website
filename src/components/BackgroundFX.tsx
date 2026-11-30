@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Ref } from "react";
 import { useLocation } from "react-router-dom";
-import { useReducedMotion } from "motion/react";
 import { bgThemeFor, filmForTheme, motionForTheme, plateForTheme } from "../lib/bgThemes";
 import { useActiveWall } from "../lib/useActiveWall";
 import { WallMotion } from "./visuals/WallMotion";
@@ -17,7 +16,6 @@ import { WallMotion } from "./visuals/WallMotion";
  * the tab is hidden, and keep their work bounded so they do not compete with the page itself.
  */
 export function BackgroundFX() {
-  const reduce = useReducedMotion();
   const { pathname } = useLocation();
   const wall = useActiveWall();
   const theme = wall ?? bgThemeFor(pathname);

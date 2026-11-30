@@ -35,7 +35,6 @@ function orbitTentaclePath(angle: number) {
 }
 
 function ServiceMotionField({ slug }: { slug: string }) {
-  const reduce = useReducedMotion();
   const traces: Record<string, { primary: string; secondary: string }> = {
     "ai-product-development": {
       primary: "M760 90H570L470 190H330L230 290H0",
