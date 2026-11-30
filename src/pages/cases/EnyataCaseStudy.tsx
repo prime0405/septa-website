@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { UseCase } from "../../data/useCases";
 import { useCases } from "../../data/useCases";
@@ -79,13 +79,7 @@ export default function EnyataCaseStudy({ study }: { study: UseCase }) {
         <AnimatedCaseBackdrop variant="dark" />
         <div className="wrap relative z-10 py-9 sm:py-12 lg:py-14">
           <ScrollReveal style="soft" className="mb-10 sm:mb-14">
-            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[0.76rem] text-white/50">
-              <Link to={paths.home()} className="transition-colors hover:text-brand-teal">Home</Link>
-              <ChevronRight aria-hidden className="size-3" />
-              <Link to={paths.cases()} className="transition-colors hover:text-brand-teal">Case Studies</Link>
-              <ChevronRight aria-hidden className="size-3" />
-              <span className="text-white/85">{study.client}</span>
-            </nav>
+            
           </ScrollReveal>
 
           <div className="grid items-center gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
