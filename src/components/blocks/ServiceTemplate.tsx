@@ -12,6 +12,28 @@ import { ServiceIcon } from "./ServiceIcon";
 
 const anchorSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+function orbitTentaclePath(angle: number) {
+  const radians = (angle * Math.PI) / 180;
+  const directionX = Math.sin(radians);
+  const directionY = -Math.cos(radians);
+  const tangentX = Math.cos(radians);
+  const tangentY = Math.sin(radians);
+  const centerX = 540;
+  const centerY = 395;
+  const startRadius = 148;
+  const endRadius = 174;
+  const startX = centerX + directionX * startRadius;
+  const startY = centerY + directionY * startRadius;
+  const endX = centerX + directionX * endRadius;
+  const endY = centerY + directionY * endRadius;
+  const control1X = centerX + directionX * 157 + tangentX * 13;
+  const control1Y = centerY + directionY * 157 + tangentY * 13;
+  const control2X = centerX + directionX * 165 - tangentX * 12;
+  const control2Y = centerY + directionY * 165 - tangentY * 12;
+
+  return `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${control1X.toFixed(1)} ${control1Y.toFixed(1)}, ${control2X.toFixed(1)} ${control2Y.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+}
+
 function ServiceMotionField({ slug }: { slug: string }) {
   const reduce = useReducedMotion();
   const traces: Record<string, { primary: string; secondary: string }> = {
@@ -459,6 +481,24 @@ export function ServiceTemplate({ page, crumbs }: { page: ServiceContent; crumbs
           <div className="septa-orbit mt-10 sm:mt-14" style={{ "--orbit-count": page.whyChoose.length } as CSSProperties}>
             <div className="septa-orbit__stage">
               <div className="septa-orbit__track" aria-hidden="true" />
+              <svg
+                className="septa-orbit__connectors"
+                viewBox="0 0 1080 790"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                {page.whyChoose.map((item, index) => {
+                  const angle = (360 / page.whyChoose.length) * index;
+                  const path = orbitTentaclePath(angle);
+                  return (
+                    <g key={item.title}>
+                      <path className="septa-orbit__connector-shadow" d={path} />
+                      <path className="septa-orbit__connector" d={path} />
+                    </g>
+                  );
+                })}
+              </svg>
               <figure className="septa-orbit__portrait">
                 <img
                   src={encodeURI("/img/services/Confident Corporate Portrait of a Smiling Executive.png")}
@@ -477,21 +517,6 @@ export function ServiceTemplate({ page, crumbs }: { page: ServiceContent; crumbs
                       className="septa-orbit__item"
                       style={{ "--orbit-angle": `${angle}deg`, "--orbit-index": index } as CSSProperties}
                     >
-                      <svg
-                        className="septa-orbit__tentacle"
-                        viewBox="0 0 220 220"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path
-                          className="septa-orbit__tentacle-main"
-                          d="M110 0 C96 34 124 55 110 84 C96 116 125 151 110 220"
-                        />
-                        <path
-                          className="septa-orbit__tentacle-highlight"
-                          d="M110 0 C96 34 124 55 110 84 C96 116 125 151 110 220"
-                        />
-                      </svg>
                       <Link
                         to={item.href ?? "#core-services"}
                         className="septa-orbit__card group"
