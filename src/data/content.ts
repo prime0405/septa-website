@@ -50,8 +50,8 @@ export const landingBlocks: LandingBlock[] = [
       "We turn ideas into intelligent products that solve real problems, delight users, and drive growth, powered by smart strategy, and thoughtful design.",
     cta: "Build with us",
     to: "/case-studies",
-    image: "https://www.yiritechafrica.com/_next/static/media/skill.bbc16ece.png",
-    alt: "African engineers collaborating around a technical prototype in a product development workshop",
+    image: "https://www.sapwebs.com/images/hero-team.jpg",
+    alt: "African software developers reviewing code and building a digital product together",
   },
   {
     key: "talent",
@@ -61,8 +61,8 @@ export const landingBlocks: LandingBlock[] = [
       "Connecting you with top tech talents to fuel innovation and accelerate growth.",
     cta: "Hire Top Tech Talents Now",
     to: "/services/talent-solution",
-    image: "https://bairesdev.mo.cloudinary.net/press/2025/03/Staff-augmentation-resize.png",
-    alt: "Technology professionals discussing code and collaborating during a team meeting",
+    image: "https://www.almohandiss.com/covers/carrieres-ingenieur-afrique.webp",
+    alt: "An African software engineer working at a modern development workstation",
   },
 ];
 
