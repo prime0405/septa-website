@@ -384,14 +384,13 @@ function ProcessJourney({ page }: { page: ServiceContent }) {
   );
 }
 
-export function ServiceTemplate({ page, crumbs }: { page: ServiceContent; crumbs: { label: string; to?: string }[] }) {
+export function ServiceTemplate({ page }: { page: ServiceContent; crumbs: { label: string; to?: string }[] }) {
   return (
     <div className="service-page">
       <section data-static-hero="" className="relative isolate overflow-hidden bg-[#061820] text-white">
         <ServiceMotionField slug={page.slug} />
 
         <div className="wrap relative py-11 sm:py-14 lg:py-16">
-          {crumbs.length ?  : null}
           <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-10">
             <div className="max-w-3xl">
               <div className="mb-5 inline-flex items-center gap-3">
