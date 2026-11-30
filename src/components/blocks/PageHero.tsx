@@ -68,12 +68,7 @@ export function PageHero({
           </div>
         </>
       )}
-      <div className={cn("wrap relative", density === "compact" ? "py-10 sm:py-12" : "py-14 sm:py-18")}>
-        {crumbs.length ? (
-          
-        ) : null}
-
-        <div className={cn("grid gap-10", density === "compact" && "gap-7", aside ? "lg:grid-cols-[1.15fr_1fr] lg:items-center" : "")}>
+      <div className={cn("wrap relative", density === "compact" ? "py-10 sm:py-12" : "py-14 sm:py-18")}><div className={cn("grid gap-10", density === "compact" && "gap-7", aside ? "lg:grid-cols-[1.15fr_1fr] lg:items-center" : "")}>
           <div className={cn(!aside && "max-w-3xl")}>
             {eyebrow ? <Eyebrow className="mb-4">{eyebrow}</Eyebrow> : null}
             <div>
