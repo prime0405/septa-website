@@ -43,7 +43,7 @@ const blockWalls: Record<string, BgTheme> = {
   talent: "service-talent",
 };
 
-/** One headline word, rising into place. `held` keeps it waiting for the curtain. */
+/** One headline word, kept static in the hero. */
 function Rise({ children }: { children: ReactNode }) {
   return <span className="inline-block">{children}</span>;
 }
@@ -242,11 +242,9 @@ export default function Home() {
                       {hero.ctaPrimary}
                     </Button>
                   </div>
-                  <CtaArrival waiting={held}>
-                    <Button to={paths.contact()} size="lg" variant="outline-light">
-                      {hero.ctaSecondary}
-                    </Button>
-                  </CtaArrival>
+                  <Button to={paths.contact()} size="lg" variant="outline-light">
+                    {hero.ctaSecondary}
+                  </Button>
                 </div>
               </div>
             </div>
