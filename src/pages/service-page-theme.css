@@ -173,7 +173,7 @@
 /* Button colours are intentionally not declared or overridden in this file. */
 
 
-/* Why Choose Septa: benefits orbit a fixed portrait, without spokes or tentacle-like connectors. */
+/* Why Choose Septa: circular benefit cards connected to the central portrait by curved tentacles. */
 .service-page .septa-orbit {
   --orbit-radius: clamp(260px, 30vw, 315px);
   width: 100%;
@@ -234,13 +234,45 @@
 }
 .service-page .septa-orbit__item {
   position: absolute;
+  z-index: 1;
   left: 50%;
   top: 50%;
   width: min(285px, 27%);
   transform: translate(-50%, -50%) rotate(var(--orbit-angle)) translateY(calc(-1 * var(--orbit-radius))) rotate(calc(-1 * var(--orbit-angle)));
 }
+.service-page .septa-orbit__tentacle {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 220px;
+  height: 220px;
+  overflow: visible;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--orbit-angle)));
+  transform-origin: center;
+  animation: septa-orbit-tentacle-counter 42s linear infinite;
+}
+.service-page .septa-orbit__tentacle-main,
+.service-page .septa-orbit__tentacle-highlight {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.service-page .septa-orbit__tentacle-main {
+  stroke: #6db1ae;
+  stroke-width: 4;
+  opacity: .78;
+  filter: drop-shadow(0 0 5px rgb(95 221 157 / 24%));
+}
+.service-page .septa-orbit__tentacle-highlight {
+  stroke: #b6f1d0;
+  stroke-width: 1.2;
+  opacity: .9;
+}
 .service-page .septa-orbit__card {
   position: relative;
+  z-index: 1;
   display: flex;
   min-height: 154px;
   align-items: flex-start;
@@ -316,6 +348,7 @@
 }
 @keyframes septa-orbit-rotation { to { transform: rotate(360deg); } }
 @keyframes septa-orbit-counter { to { transform: rotate(-360deg); } }
+@keyframes septa-orbit-tentacle-counter { to { transform: translate(-50%, -50%) rotate(calc(-1 * var(--orbit-angle))) rotate(-360deg); } }
 
 @media (min-width: 768px) and (max-width: 1024px) {
   .service-page .septa-orbit { --orbit-radius: 245px; }
@@ -333,6 +366,7 @@
     gap: 1.5rem;
   }
   .service-page .septa-orbit__track,
+  .service-page .septa-orbit__tentacle,
   .service-page .septa-orbit__cards { display: none; }
   .service-page .septa-orbit__portrait {
     position: relative;
@@ -366,5 +400,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .service-page .septa-orbit__cards,
-  .service-page .septa-orbit__card { animation: none !important; }
+  .service-page .septa-orbit__card,
+  .service-page .septa-orbit__tentacle { animation: none !important; }
 }
