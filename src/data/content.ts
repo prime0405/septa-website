@@ -50,8 +50,8 @@ export const landingBlocks: LandingBlock[] = [
       "We turn ideas into intelligent products that solve real problems, delight users, and drive growth, powered by smart strategy, and thoughtful design.",
     cta: "Build with us",
     to: "/case-studies",
-    image: "https://www.sapwebs.com/images/hero-team.jpg",
-    alt: "African software developers reviewing code and building a digital product together",
+    image: "https://www.mujteknify.com/how-we-work-discovery.png",
+    alt: "An African product team reviewing interface wireframes and user flows during a development workshop",
   },
   {
     key: "talent",
