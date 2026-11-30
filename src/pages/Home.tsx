@@ -43,9 +43,19 @@ const blockWalls: Record<string, BgTheme> = {
   talent: "service-talent",
 };
 
-/** One headline word, kept static in the hero. */
+/** One headline word, rising into place. `held` keeps it waiting for the curtain. */
 function Rise({ children }: { children: ReactNode }) {
   return <span className="inline-block">{children}</span>;
+  return (
+    <motion.span
+      className="inline-block"
+      initial={{ opacity: 0, y: "0.45em" }}
+      animate={held ? { opacity: 0, y: "0.45em" } : { opacity: 1, y: 0 }}
+      transition={{ duration: 0.62, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.span>
+  );
 }
 
 /** Below this width the pinned stretch is shortened — see the note above. */
@@ -242,13 +252,13 @@ export default function Home() {
                       {hero.ctaPrimary}
                     </Button>
                   </div>
-                  <CtaArrival>
+                  <CtaArrival waiting={held}>
                     <Button to={paths.contact()} size="lg" variant="outline-light">
                       {hero.ctaSecondary}
                     </Button>
                   </CtaArrival>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </motion.div>
         </section>
