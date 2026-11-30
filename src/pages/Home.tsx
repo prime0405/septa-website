@@ -258,7 +258,7 @@ export default function Home() {
                     </Button>
                   </CtaArrival>
                 </div>
-              </Reveal>
+              </div>
             </div>
           </motion.div>
         </section>
