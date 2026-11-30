@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ArrowDown, ArrowRight, MessageSquare } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { ContactIdeaVisual } from "../components/visuals/ContactIdeaVisual";
 import { ContactForm } from "../components/forms/ContactForm";
 import { ContactFaqSection } from "../components/blocks/ContactFaqSection";
@@ -107,38 +107,6 @@ export default function Contact() {
                 {/* Right Column: Interactive Form */}
                 <div className="flex flex-col justify-center">
                   <ContactForm />
-                </div>
-              </div>
-            </div>
-
-            {/* A Good First Message Guide (From Original File) */}
-            <div className="mx-auto mt-8 max-w-4xl">
-              <div className="card relative overflow-hidden p-6 sm:p-7">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-mint/15 text-mint">
-                    <MessageSquare className="size-4" />
-                  </span>
-                  <p className="eyebrow text-mint font-bold text-[0.82rem] tracking-[0.2em]">
-                    A Good First Message
-                  </p>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2">
-                  <div className="rounded-xl border border-line/80 bg-surface/90 p-4">
-                    <p className="font-mono text-[0.8rem] font-bold text-fg uppercase">1. The Problem</p>
-                    <p className="mt-1 text-[0.88rem] leading-relaxed text-muted">What you are trying to get done, in plain words.</p>
-                  </div>
-                  <div className="rounded-xl border border-line/80 bg-surface/90 p-4">
-                    <p className="font-mono text-[0.8rem] font-bold text-fg uppercase">2. Current State</p>
-                    <p className="mt-1 text-[0.88rem] leading-relaxed text-muted">How it is handled today, even if it is spreadsheets.</p>
-                  </div>
-                  <div className="rounded-xl border border-line/80 bg-surface/90 p-4">
-                    <p className="font-mono text-[0.8rem] font-bold text-fg uppercase">3. Constraints</p>
-                    <p className="mt-1 text-[0.88rem] leading-relaxed text-muted">Budget range, timeline, or a system it has to fit into.</p>
-                  </div>
-                  <div className="rounded-xl border border-line/80 bg-surface/90 p-4">
-                    <p className="font-mono text-[0.8rem] font-bold text-fg uppercase">4. Target Date</p>
-                    <p className="mt-1 text-[0.88rem] leading-relaxed text-muted">When you need it live or ready for users.</p>
-                  </div>
                 </div>
               </div>
             </div>
