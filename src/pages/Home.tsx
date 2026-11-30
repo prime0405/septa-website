@@ -242,9 +242,11 @@ export default function Home() {
                       {hero.ctaPrimary}
                     </Button>
                   </div>
-                  <Button to={paths.contact()} size="lg" variant="outline-light">
-                    {hero.ctaSecondary}
-                  </Button>
+                  <CtaArrival>
+                    <Button to={paths.contact()} size="lg" variant="outline-light">
+                      {hero.ctaSecondary}
+                    </Button>
+                  </CtaArrival>
                 </div>
               </div>
             </div>
