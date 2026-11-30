@@ -10,6 +10,7 @@ on:
       - "src/lib/photos.ts"
       - "src/pages/About.tsx"
       - "public/img/case-studies/**"
+      - ".github/workflows/verify-prime-case-study-sync.yml"
 
 permissions:
   contents: read
