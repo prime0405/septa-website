@@ -178,7 +178,7 @@ export default function Home() {
             : "hero-field relative flex h-[100svh] items-center overflow-hidden"
         }
       >
-          {/* The engineering floor, held low so it reads as depth in the field rather than as a
+          {/* The server corridor, held low so it reads as depth in the field rather than as a
               picture behind the words. */}
           <motion.div
             aria-hidden
@@ -192,10 +192,9 @@ export default function Home() {
               fetchPriority="high"
               className="plate-drift-slow size-full object-cover opacity-[0.34] mask-fade"
             />
-            {/* The photograph is a night-lit hall, so the field no longer needs Pearl to pull a
-                daylight image down to charcoal — it needs a scrim that keeps the charcoal and lets
-                the rack lights stay dots rather than becoming the subject. 58% of the field's own
-                colour over 34% of a mostly-black image is the pass the contrast harness measured. */}
+            {/* The photograph is a bright server corridor, so the dark scrim and teal field tint bring it
+                into the homepage palette while keeping the server racks legible as texture rather than
+                letting them compete with the headline. */}
             <div className="absolute inset-0 bg-charcoal/58" />
             <div className="grid-bg-dark absolute inset-0 opacity-[0.6] mask-fade" />
           </motion.div>
