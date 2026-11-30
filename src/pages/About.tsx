@@ -73,11 +73,12 @@ export default function About() {
         art={<AboutHeroArt />}
         aside={
           <div className="relative">
+            {/* Photo by PICHA Stock on Pexels. */}
             <PhotoFigure
               eager
               static
-              src="https://images.pexels.com/photos/3862089/pexels-photo-3862089.jpeg?auto=compress&dpr=1&h=750&w=1260"
-              alt="A multiracial team discussing a project around a laptop in a bright office"
+              src="https://images.pexels.com/photos/3869649/pexels-photo-3869649.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1260&h=945&dpr=1"
+              alt="A team of African women collaborating in an office meeting"
               ratio="aspect-[4/3]"
               edge="none"
             />
