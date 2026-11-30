@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Globe2, MoveUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -8,6 +8,8 @@ import { caseStudyVisualFor } from "../lib/photos";
 import { usePageMeta } from "../lib/usePageMeta";
 import AnimatedCaseBackdrop from "../components/ui/AnimatedCaseBackdrop";
 import ScrollReveal from "../components/ui/ScrollReveal";
+
+const headlinePhrases = ["real needs", "big ideas", "smart tools", "bold work", "real impact"];
 
 const summaries: Record<string, string> = {
   "halogen-group":
@@ -111,8 +113,8 @@ function CaseStudyCard({
       >
         <div
           className={
-            "relative aspect-[1.55] overflow-hidden rounded-[1.35rem] border border-brand-pearl/[0.07] " +
-            (visual.surface === "pearl" ? "bg-brand-pearl" : "bg-[#eaf1ee]")
+            "relative aspect-[1.415] overflow-hidden rounded-[1.35rem] border border-brand-pearl/[0.07] " +
+            (visual.surface === "pearl" ? "bg-brand-pearl" : "bg-white")
           }
         >
           {hasPhoto ? (
@@ -124,7 +126,7 @@ function CaseStudyCard({
               onError={() => setPhotoFailed(true)}
               className={
                 "absolute inset-0 size-full transition-transform duration-700 group-hover:scale-[1.035] " +
-                (visual.fit === "contain" ? "object-contain p-8 sm:p-11" : "object-cover")
+                (visual.fit === "contain" ? "object-contain" : "object-cover")
               }
             />
           ) : (
@@ -261,13 +263,13 @@ function InHouseFeature({ reduceMotion }: { reduceMotion: boolean }) {
               <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
-          <div className="relative min-h-[18rem] overflow-hidden bg-[#e7efec] sm:min-h-[24rem] lg:min-h-[30rem]">
+          <div className="relative min-h-[18rem] overflow-hidden bg-white sm:min-h-[24rem] lg:min-h-[30rem]">
             {visual.photo ? (
               <img
                 src={visual.photo}
                 alt={visual.photoAlt ?? "Septa LMS"}
                 loading="lazy"
-                className="absolute inset-0 size-full object-cover"
+                className="absolute inset-0 size-full object-contain"
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
@@ -282,58 +284,6 @@ function InHouseFeature({ reduceMotion }: { reduceMotion: boolean }) {
   );
 }
 
-function EventCard({
-  href,
-  image,
-  imageAlt,
-  eyebrow,
-  title,
-  description,
-  action,
-}: {
-  href: string;
-  image: string;
-  imageAlt: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  action: string;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="group block min-w-0"
-    >
-      <div className="relative aspect-[1.28] overflow-hidden rounded-[1.2rem] bg-[#eaf1ee]">
-        <img
-          src={image}
-          alt={imageAlt}
-          loading="lazy"
-          className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-        />
-        <span className="absolute bottom-4 right-4 flex size-10 items-center justify-center rounded-full bg-white text-brand-pearl shadow-md transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:bg-brand-teal">
-          <ArrowUpRight className="size-4" />
-        </span>
-      </div>
-      <div className="pt-4">
-        <p className="text-[0.66rem] font-semibold uppercase tracking-[0.17em] text-mint">
-          {eyebrow}
-        </p>
-        <h3 className="mt-2 text-[1.2rem] font-semibold leading-tight tracking-[-0.035em] text-brand-pearl transition-colors group-hover:text-mint sm:text-[1.35rem]">
-          {title}
-        </h3>
-        <p className="mt-2 text-[0.86rem] leading-[1.75] text-muted">{description}</p>
-        <span className="mt-4 inline-flex items-center gap-2 text-[0.78rem] font-semibold text-brand-pearl">
-          {action}
-          <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </span>
-      </div>
-    </a>
-  );
-}
-
 export default function Cases() {
   usePageMeta({
     title: "Case Studies | Septa Software",
@@ -342,10 +292,19 @@ export default function Cases() {
   });
 
   const reduceMotion = useReducedMotion() ?? false;
+  const [headlinePhraseIndex, setHeadlinePhraseIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const interval = window.setInterval(() => {
+      setHeadlinePhraseIndex((current) => (current + 1) % headlinePhrases.length);
+    }, 2800);
+    return () => window.clearInterval(interval);
+  }, [reduceMotion]);
 
   return (
     <div className="overflow-hidden bg-white">
-      <section data-static-hero="" className="relative isolate overflow-hidden bg-white">
+      <section className="relative isolate overflow-hidden bg-white">
         <AnimatedCaseBackdrop variant="light" />
         <div className="wrap relative z-10 pb-20 pt-20 text-center sm:pb-24 sm:pt-24 lg:pb-32 lg:pt-28">
           <nav
@@ -359,26 +318,55 @@ export default function Cases() {
             <span className="text-brand-pearl">Case Studies</span>
           </nav>
 
-          <p className="mb-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-mint">
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-mint"
+          >
             Our work · Septa Software
-          </p>
-          <h1 className="mx-auto max-w-5xl text-[clamp(3rem,7.4vw,6.8rem)] font-semibold leading-[0.94] tracking-[-0.075em] text-brand-pearl">
+          </motion.p>
+          <motion.h1
+            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto max-w-5xl text-[clamp(3rem,7.4vw,6.8rem)] font-semibold leading-[0.94] tracking-[-0.075em] text-brand-pearl"
+          >
             Digital solutions built around{" "}
-            <span className="text-mint">real needs.</span>
-          </h1>
-          <p className="mx-auto mt-7 max-w-2xl text-[1rem] leading-[1.9] text-muted sm:text-[1.08rem]">
+            <motion.span
+              key={headlinePhrases[headlinePhraseIndex]}
+              aria-live="polite"
+              aria-atomic="true"
+              initial={reduceMotion ? false : { opacity: 0, filter: "blur(12px)", scale: 0.985 }}
+              animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-block w-[5.8em] whitespace-nowrap text-left text-mint"
+            >
+              {headlinePhrases[headlinePhraseIndex]}.
+            </motion.span>
+          </motion.h1>
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mt-7 max-w-2xl text-[1rem] leading-[1.9] text-muted sm:text-[1.08rem]"
+          >
             From growing startups to established organisations, we turn ideas and business
             challenges into thoughtful digital products built for the people who use them.
-          </p>
-          <div>
+          </motion.p>
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          >
             <Link
               to={paths.contact()}
-              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-brand-pearl px-6 py-4 text-[0.86rem] font-semibold text-white transition-colors duration-300 hover:bg-brand-teal hover:text-brand-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-brand-pearl px-6 py-4 text-[0.86rem] font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-brand-teal hover:text-brand-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
             >
-              Start a project
-              <ArrowUpRight className="size-4" />
+              Build with Septa
+              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -390,32 +378,6 @@ export default function Cases() {
       </div>
 
       <InHouseFeature reduceMotion={reduceMotion} />
-
-      <section className="bg-white py-16 sm:py-20 lg:py-24">
-        <div className="wrap">
-          <ScrollReveal style="scale" className="grid gap-8 rounded-[1.5rem] bg-[#eaf1ee] p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center lg:p-14">
-            <div className="max-w-3xl">
-              <p className="mb-4 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-mint">
-                Have an idea?
-              </p>
-              <h2 className="text-[clamp(2.2rem,4.5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.065em] text-brand-pearl">
-                Your idea, paired with our expertise, can go further.
-              </h2>
-              <p className="mt-4 max-w-xl text-[0.94rem] leading-[1.8] text-muted">
-                Tell us what you are looking to create. We will help you shape the right path
-                from first conversation to delivery.
-              </p>
-            </div>
-            <Link
-              to={paths.contact()}
-              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-pearl px-6 py-4 text-[0.86rem] font-semibold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-brand-teal hover:text-brand-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
-            >
-              Share your idea
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </ScrollReveal>
-        </div>
-      </section>
 
       <section className="bg-white pb-16 sm:pb-20 lg:pb-24">
         <div className="wrap">
@@ -462,78 +424,6 @@ export default function Cases() {
         </div>
       </section>
 
-      <section className="ideas-gather-section relative isolate overflow-hidden bg-[#f5f8f6] py-16 sm:py-20 lg:py-24">
-        <div aria-hidden="true" className="ideas-network pointer-events-none absolute inset-y-0 right-0 hidden w-[68%] lg:block">
-          <svg viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" className="size-full">
-            <g className="ideas-network__lines" fill="none" stroke="currentColor" strokeWidth="1.15">
-              <path d="M110 110 270 205 430 120 590 230 760 125 M110 110 170 365 350 445 590 230 710 470 760 125 M270 205 350 445 520 365 710 470 M430 120 520 365 590 230 M170 365 270 205 M590 230 820 330 710 470" />
-              <path d="M110 110 430 120 760 125 M170 365 520 365 820 330" />
-            </g>
-            <g className="ideas-network__nodes" fill="currentColor">
-              <circle cx="110" cy="110" r="4" />
-              <circle cx="270" cy="205" r="5" />
-              <circle cx="430" cy="120" r="3.5" />
-              <circle cx="590" cy="230" r="5" />
-              <circle cx="760" cy="125" r="4" />
-              <circle cx="170" cy="365" r="3.5" />
-              <circle cx="350" cy="445" r="5" />
-              <circle cx="520" cy="365" r="3.5" />
-              <circle cx="710" cy="470" r="4.5" />
-              <circle cx="820" cy="330" r="3" />
-            </g>
-          </svg>
-        </div>
-        <div className="wrap relative z-10 grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
-          <ScrollReveal style="left" className="max-w-xl">
-            <p className="mb-4 text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-mint">
-              Our events
-            </p>
-            <h2 className="text-[clamp(2.2rem,4.4vw,3.8rem)] font-semibold leading-[1.02] tracking-[-0.06em] text-brand-pearl">
-              Ideas grow when people come together.
-            </h2>
-            <p className="mt-5 text-[0.94rem] leading-[1.85] text-muted">
-              A look at the programmes, conversations and learning experiences happening
-              across the Septa community.
-            </p>
-            <a
-              href="https://ng.linkedin.com/company/septa-software-engineering-ltd"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="group mt-7 inline-flex items-center gap-2 border-b border-brand-teal pb-2 text-[0.84rem] font-semibold text-brand-pearl transition-colors hover:text-mint"
-            >
-              Explore Septa updates
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-          </ScrollReveal>
-
-          <div className="grid items-start gap-8 sm:grid-cols-2 sm:gap-6 lg:gap-8">
-            <ScrollReveal style="up" delay={0.08}>
-              <EventCard
-                href="https://ng.linkedin.com/company/septa-software-engineering-ltd"
-                image="https://www.septasoftware.com/assets/home/acad_main.png"
-                imageAlt="Septa Academy programme visual from Septa's official website"
-                eyebrow="Septa Academy · 2026"
-                title="Beta Cohort 2026"
-                description="A learning initiative spanning eight career tracks, with scholarship opportunities for selected learners."
-                action="Explore the programme"
-              />
-            </ScrollReveal>
-            <div className="sm:mt-16">
-              <ScrollReveal style="right" delay={0.18}>
-                <EventCard
-                  href="https://blog.septasoftware.com/start-your-tech-career-with-zero-experience-at-septa-academy"
-                  image="https://cdn.hashnode.com/res/hashnode/image/upload/v1751626420069/b680c717-0431-46b6-bf8a-ace273528278.jpeg"
-                  imageAlt="Promotional artwork for Septa Academy's July 2025 three-day webinar"
-                  eyebrow="Septa Academy · July 2025"
-                  title="Start your tech career with confidence"
-                  description="A three-day webinar created to help people take their first steps into technology."
-                  action="Read the story"
-                />
-              </ScrollReveal>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
