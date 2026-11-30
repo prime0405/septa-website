@@ -73,7 +73,7 @@ export default function About() {
         art={<AboutHeroArt />}
         aside={
           <div className="relative">
-            {{/* Technology image from VONA Robotics. */}}
+            {/* Technology image from VONA Robotics. */}
             <PhotoFigure
               eager
               static
