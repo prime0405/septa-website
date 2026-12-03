@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Eyebrow } from "../ui/primitives";
 import type { BgTheme } from "../../lib/bgThemes";
@@ -11,7 +9,6 @@ export function PageHero({
   eyebrow,
   title,
   lead,
-  crumbs = [],
   actions,
   aside,
   meta,
@@ -71,27 +68,7 @@ export function PageHero({
           </div>
         </>
       )}
-      <div className={cn("wrap relative", density === "compact" ? "py-10 sm:py-12" : "py-14 sm:py-18")}>
-        {crumbs.length ? (
-          <nav aria-label="Breadcrumb" className={cn("mb-6", density === "compact" && "mb-4")}>
-            <ol className="flex flex-wrap items-center gap-1 font-mono text-[0.72rem] text-faint">
-              {crumbs.map((c, i) => (
-                <li key={c.label} className="flex items-center gap-1">
-                  {i > 0 ? <ChevronRight className="size-3" aria-hidden /> : null}
-                  {c.to ? (
-                    <Link to={c.to} className="transition-colors hover:text-mint">
-                      {c.label}
-                    </Link>
-                  ) : (
-                    <span className="text-muted">{c.label}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-        ) : null}
-
-        <div className={cn("grid gap-10", density === "compact" && "gap-7", aside ? "lg:grid-cols-[1.15fr_1fr] lg:items-center" : "")}>
+      <div className={cn("wrap relative", density === "compact" ? "py-10 sm:py-12" : "py-14 sm:py-18")}><div className={cn("grid gap-10", density === "compact" && "gap-7", aside ? "lg:grid-cols-[1.15fr_1fr] lg:items-center" : "")}>
           <div className={cn(!aside && "max-w-3xl")}>
             {eyebrow ? <Eyebrow className="mb-4">{eyebrow}</Eyebrow> : null}
             <div>

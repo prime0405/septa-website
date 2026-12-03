@@ -185,27 +185,7 @@ export default function BlogPost() {
         <header className="band relative overflow-hidden">
           <BlogHeroArt quiet />
           <div className="wrap relative py-14 sm:py-16">
-            <nav aria-label="Breadcrumb" className="mb-6">
-              <ol className="flex flex-wrap items-center gap-1 font-mono text-[0.72rem] text-faint">
-                <li>
-                  <Link to={paths.home()} className="hover:text-mint">
-                    Home
-                  </Link>
-                </li>
-                <li aria-hidden> / </li>
-                <li>
-                  <Link to={paths.blog()} className="hover:text-mint">
-                    Blog
-                  </Link>
-                </li>
-                <li aria-hidden> / </li>
-                <li>
-                  <Link to={paths.blog()} className="hover:text-mint">
-                    {post.category}
-                  </Link>
-                </li>
-              </ol>
-            </nav>
+            
 
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone="mint">{post.category}</Pill>

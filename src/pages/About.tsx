@@ -73,12 +73,12 @@ export default function About() {
         art={<AboutHeroArt />}
         aside={
           <div className="relative">
-            {/* Photo by PICHA Stock on Pexels. */}
+            {/* Technology image from VONA Robotics. */}
             <PhotoFigure
               eager
               static
-              src="https://images.pexels.com/photos/3869649/pexels-photo-3869649.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1260&h=945&dpr=1"
-              alt="A team of African women collaborating in an office meeting"
+              src="https://www.vonarobotics.co.ke/images/image1.png"
+              alt="A service robot presenting a holographic map of Africa in a modern technology workspace"
               ratio="aspect-[4/3]"
               edge="none"
             />

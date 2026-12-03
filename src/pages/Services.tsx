@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { ServiceIcon } from "../components/blocks/ServiceIcon";
 import { Reveal, Section, SectionHero } from "../components/ui/primitives";
@@ -33,12 +33,7 @@ export default function Services() {
         </div>
 
         <div className="wrap relative py-11 sm:py-14 lg:py-16">
-          <nav aria-label="Breadcrumb" className="mb-8">
-            <ol className="flex flex-wrap items-center gap-2 font-sans text-[0.7rem] uppercase tracking-wider text-white/55">
-              <li><Link to={paths.home()} className="transition-colors hover:text-brand-mint">Home</Link></li>
-              <li className="flex items-center gap-2"><ChevronRight className="size-3" aria-hidden /><span className="text-white">Services</span></li>
-            </ol>
-          </nav>
+          
 
           <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_.92fr] lg:gap-12">
             <div className="max-w-3xl">

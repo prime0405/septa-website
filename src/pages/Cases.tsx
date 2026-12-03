@@ -307,16 +307,7 @@ export default function Cases() {
       <section className="relative isolate overflow-hidden bg-white">
         <AnimatedCaseBackdrop variant="light" />
         <div className="wrap relative z-10 pb-20 pt-20 text-center sm:pb-24 sm:pt-24 lg:pb-32 lg:pt-28">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-12 flex items-center justify-center gap-2 text-[0.76rem] text-muted sm:mb-16"
-          >
-            <Link to={paths.home()} className="transition-colors hover:text-mint">
-              Home
-            </Link>
-            <span aria-hidden>/</span>
-            <span className="text-brand-pearl">Case Studies</span>
-          </nav>
+          
 
           <motion.p
             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
