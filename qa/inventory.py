@@ -38,7 +38,10 @@ if len(sys.argv) > 1:
     new = rb"  const roleAnchor = location.hash.replace(/[^#\w-]/g, '');"
     new += (b"\r\n" if b"\r\n" in reference else b"\n")
     new += b"  if (roleAnchor.length > 1) { const t = $(roleAnchor); t && t.classList.contains('role') && t.classList.add('open'); }"
-    assert reference.count(old) == 1 and source == reference.replace(old, new), "Unexpected reference differences"
+    old_router = b"  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/')) location.reload(); });"
+    new_router = b"  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/') || (!location.hash && cur !== '/')) location.reload(); });"
+    assert reference.count(old) == reference.count(old_router) == 1
+    assert source == reference.replace(old, new).replace(old_router, new_router), "Unexpected reference differences"
 
 html = source.decode("utf-8")
 pages, images = (

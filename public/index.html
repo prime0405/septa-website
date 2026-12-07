@@ -1130,7 +1130,7 @@ img.cs-logo[src*="halogen"]{height:40px}
     const go = () => { const t = document.getElementById(frag); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'instant' }); };
     addEventListener('load', () => { go(); setTimeout(go, 400); setTimeout(go, 1200); });
   }
-  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/')) location.reload(); });
+  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/') || (!location.hash && cur !== '/')) location.reload(); });
 })();
 </script>
 <script>

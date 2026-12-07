@@ -2,7 +2,7 @@
 
 - [x] Parsed the original registry and checked all 27 route definitions, 52 original image payloads and 19 unique keyframes.
 - [x] Checked all route and fragment targets using the exported markup.
-- [x] Verified that the only source change is a guard for the careers role lookup. The original hash homepage produced a selector exception after sanitizing the fragment to a bare hash. The guard allows the remaining handlers to initialize.
+- [x] Verified the two source changes. A selector guard fixes the hash homepage exception, and the router restores the homepage when browser history clears the hash after an inner page.
 - [x] Preserved local-only form behavior and the original route syntax.
 - [x] Compared Chromium page metadata, layout width, typography loading, and selected interaction traces on both the source and implementation.
 
