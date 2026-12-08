@@ -53,7 +53,17 @@ if len(sys.argv) > 1:
         document = re.sub(rb"(\.cs-row-media\{[^\r\n]*isolation:isolate);cursor:(?:none|pointer)", rb"\1", document)
         return re.sub(rb"(/\* ---------- cursor ---------- \*/).*?(/\* ---------- talent grid)", rb"\1\2", document, flags=re.S)
 
-    assert without_cursor_and_scroll_cue(source) == without_cursor_and_scroll_cue(baseline), "Unexpected reference differences"
+    def without_advantage_press(document):
+        document = re.sub(rb"/\* Advantage card press \*/.*?(?=/\* horizontal services \*/)", b"", document, flags=re.S)
+        document = re.sub(rb"  /\* ---------- Advantage card press ---------- \*/.*?(?=  /\* ---------- cursor ---------- \*/)", b"", document, flags=re.S)
+        document = document.replace(b"(c.closest('.adv-press') || c).getBoundingClientRect()", b"c.getBoundingClientRect()")
+        return re.sub(
+            rb'<div class=\\"adv-press\\"( data-reveal[^>]*)><article class=\\"spot\\">(.*?)<\\/article><\\/div>',
+            rb'<article class=\"spot\"\1>\2<\/article>',
+            document,
+        )
+
+    assert without_cursor_and_scroll_cue(without_advantage_press(source)) == without_cursor_and_scroll_cue(baseline), "Unexpected reference differences"
 
 html = source.decode("utf-8")
 pages, images = (
