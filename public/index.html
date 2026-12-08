@@ -219,6 +219,8 @@ section{position:relative}
 .adv-press{display:grid;overflow:clip;overflow-clip-margin:6px;transition:transform .6s var(--ease-out)}
 .adv-press > .spot{transform:var(--press-transform,none);transition:transform 620ms var(--ease-out)}
 .adv-press.is-pressing > .spot{transition-duration:180ms}
+.adv-press.is-auto-pressing > .spot{transition:none}
+.adv-press.is-auto-pressing > .spot::before,.adv-press.is-auto-pressing > .spot::after{opacity:var(--auto-light);transition:none}
 @media (hover:hover){
   .adv-press:hover .spot-icon svg{animation:wiggle .8s var(--ease-out)}
 }
@@ -1251,6 +1253,11 @@ img.cs-logo[src*="halogen"]{height:40px}
   }));
 
   /* ---------- Advantage card press ---------- */
+  function paintAdvantagePress(card, rx, ry, depth, scale) {
+    card.style.setProperty('--press-transform',
+      `perspective(1050px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${depth}px) scale(${scale})`);
+  }
+
   if (!reduce) $$('.adv-grid > .adv-press').forEach(surface => {
     const card = $('.spot', surface);
     const listeners = new AbortController();
@@ -1279,8 +1286,7 @@ img.cs-logo[src*="halogen"]{height:40px}
         const depth = point ? (down ? -20 : -9) : -4;
         const scale = point ? (down ? .97 : .99) : .988;
         surface.classList.add('is-pressing');
-        card.style.setProperty('--press-transform',
-          `perspective(1050px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${depth}px) scale(${scale})`);
+        paintAdvantagePress(card, rx, ry, depth, scale);
       });
     }
 
@@ -1324,6 +1330,138 @@ img.cs-logo[src*="halogen"]{height:40px}
       if (!event.persisted) listeners.abort();
     }, options);
   });
+
+  const advantage = $('#advantage .adv-grid');
+  if (advantage) {
+    const surfaces = $$('.adv-press', advantage);
+    const cards = surfaces.map(surface => $('.spot', surface));
+    const motion = matchMedia('(prefers-reduced-motion:reduce)');
+    const coarse = matchMedia('(hover:none), (pointer:coarse)');
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal, passive: true };
+    const cardDuration = 1200, overlap = 250, step = cardDuration - overlap;
+    const sequenceDuration = step * (cards.length - 1) + cardDuration;
+    const active = new Set();
+    let visible = false, hovering = false, touch = null;
+    let frame = 0, timer = 0, lastFrame = null, elapsed = 0, cycle = 0;
+
+    function release(index) {
+      const card = cards[index];
+      surfaces[index].classList.remove('is-auto-pressing');
+      card.style.removeProperty('--press-transform');
+      card.style.removeProperty('--auto-light');
+      active.delete(index);
+    }
+
+    function stop() {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      timer = frame = 0;
+      lastFrame = null;
+      elapsed = 0;
+      active.forEach(release);
+    }
+
+    function available() {
+      return visible && !document.hidden && !motion.matches && !hovering && touch === null;
+    }
+
+    function schedule(delay) {
+      stop();
+      if (available()) timer = setTimeout(() => {
+        timer = 0;
+        frame = requestAnimationFrame(tick);
+      }, delay);
+    }
+
+    function tick(now) {
+      frame = 0;
+      if (!available()) { stop(); return; }
+      // Limit catch-up after a dropped frame so the wave never skips a card.
+      if (lastFrame !== null) elapsed += Math.min(now - lastFrame, 100);
+      lastFrame = now;
+      const intensity = coarse.matches ? .68 : 1;
+
+      cards.forEach((card, index) => {
+        const progress = (elapsed - index * step) / cardDuration;
+        if (progress < 0 || progress >= 1) {
+          if (active.has(index)) release(index);
+          return;
+        }
+
+        // Sweep across a different diagonal on each card and vary the entry on each pass.
+        const angle = index * 2.4 + cycle * .67 + (progress - .5) * 1.7;
+        const pressure = Math.sin(Math.PI * progress) ** 2;
+        const radius = .67 + .23 * Math.sin(Math.PI * progress);
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        const force = pressure * intensity;
+        if (!active.has(index)) {
+          active.add(index);
+          surfaces[index].classList.add('is-auto-pressing');
+        }
+        card.style.setProperty('--mx', `${50 + x * 50}%`);
+        card.style.setProperty('--my', `${50 + y * 50}%`);
+        card.style.setProperty('--auto-light', pressure.toFixed(3));
+        paintAdvantagePress(card, -y * 6 * force, x * 6 * force, -14 * force, 1 - .014 * force);
+      });
+
+      if (elapsed < sequenceDuration) frame = requestAnimationFrame(tick);
+      else { cycle++; schedule(2000); }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .08;
+      schedule(400);
+    }, { threshold: .08 });
+    observer.observe(advantage.closest('.adv'));
+
+    // Capture before the individual cards schedule their manual transform.
+    advantage.addEventListener('pointerover', event => {
+      if (event.pointerType !== 'touch' && event.target.closest('.adv-press') && !hovering) {
+        hovering = true;
+        stop();
+      }
+    }, { ...options, capture: true });
+    advantage.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch' && hovering) {
+        hovering = false;
+        schedule(1500);
+      }
+    }, options);
+    advantage.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' && event.isPrimary && event.target.closest('.adv-press')) {
+        touch = event.pointerId;
+        stop();
+      }
+    }, { ...options, capture: true });
+    function releaseTouch(event) {
+      if (event.pointerId !== touch) return;
+      touch = null;
+      schedule(1500);
+    }
+    addEventListener('pointerup', releaseTouch, options);
+    addEventListener('pointercancel', releaseTouch, options);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else schedule(400);
+    }, options);
+    motion.addEventListener('change', () => schedule(400), options);
+    addEventListener('pagehide', event => {
+      stop();
+      if (!event.persisted) {
+        observer.disconnect();
+        listeners.abort();
+      }
+    }, options);
+    addEventListener('pageshow', event => {
+      if (event.persisted) {
+        hovering = false;
+        touch = null;
+        schedule(400);
+      }
+    }, options);
+  }
 
   /* ---------- cursor ---------- */
   if (!reduce && fine) {
