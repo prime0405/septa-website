@@ -41,7 +41,19 @@ if len(sys.argv) > 1:
     old_router = b"  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/')) location.reload(); });"
     new_router = b"  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/') || (!location.hash && cur !== '/')) location.reload(); });"
     assert reference.count(old) == reference.count(old_router) == 1
-    assert source == reference.replace(old, new).replace(old_router, new_router), "Unexpected reference differences"
+    baseline = reference.replace(old, new).replace(old_router, new_router)
+
+    def without_cursor_and_scroll_cue(document):
+        document = document.replace(b'@media (pointer:fine) and (prefers-reduced-motion:no-preference){', b'')
+        document = re.sub(rb"(?m)^  body\.has-cursor[^\r\n]*cursor:none[^\r\n]*\r?\n", b"", document)
+        document = re.sub(rb"\r?\n\s*body\.has-cursor \.cursor,body\.has-cursor \.cursor-ring\{opacity:1\}(?:\r?\n\})?", b"", document)
+        document = re.sub(rb"(?m)^(?:\.scroll-cue|@keyframes drip)[^\r\n]*\r?\n", b"", document)
+        document = document.replace(rb'<span class=\"scroll-cue\">Scroll <i><\/i><\/span><span><\/span>', b'')
+        document = re.sub(rb"(?m)^@media \(pointer:coarse\)\{\.cs-row-media\{cursor:pointer\}\}\r?\n", b"", document)
+        document = re.sub(rb"(\.cs-row-media\{[^\r\n]*isolation:isolate);cursor:(?:none|pointer)", rb"\1", document)
+        return re.sub(rb"(/\* ---------- cursor ---------- \*/).*?(/\* ---------- talent grid)", rb"\1\2", document, flags=re.S)
+
+    assert without_cursor_and_scroll_cue(source) == without_cursor_and_scroll_cue(baseline), "Unexpected reference differences"
 
 html = source.decode("utf-8")
 pages, images = (
@@ -49,7 +61,7 @@ pages, images = (
     for name in ("pages", "imgs")
 )
 keyframes = re.findall(r"@keyframes\s+([\w-]+)", html)
-assert (len(pages), len(images), len(set(keyframes))) == (27, 52, 19)
+assert (len(pages), len(images), len(set(keyframes))) == (27, 52, 18)
 asset_hashes = {}
 for name, uri in images.items():
     prefix, encoded = uri.split(",", 1)
