@@ -4,4 +4,4 @@ Run `python -m http.server 8000 --directory public` from the project root and op
 
 Vercel serves `public/` as a static site. Google Fonts are requested by the original HTML. The forms provide the original local preview feedback and do not send submissions to a server.
 
-Run `python qa/inventory.py` to check the embedded inventories. Pass the original HTML path as its optional argument to verify that source differences are limited to the navigation fixes and the cursor, hero cue and Advantage card updates. See [verification](qa/verification.md) for results.
+Run `python qa/inventory.py` to check the embedded inventories. Pass the original HTML path as its optional argument to verify that source differences are limited to the navigation fixes and the cursor, hero cue, Advantage cards and footer updates. See [verification](qa/verification.md) for results.

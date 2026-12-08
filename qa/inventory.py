@@ -63,7 +63,15 @@ if len(sys.argv) > 1:
             document,
         )
 
-    assert without_cursor_and_scroll_cue(without_advantage_press(source)) == without_cursor_and_scroll_cue(baseline), "Unexpected reference differences"
+    def without_footer(document):
+        document = re.sub(rb"/\* footer \*/.*?(?=/\* responsive \*/)", b"", document, flags=re.S)
+        document = re.sub(rb"<footer class=\"site\">.*?</footer>", b"", document, flags=re.S)
+        document = re.sub(rb"(?m)^(?:  \.foot-grid\{grid-template-columns:1fr(?: 1fr)?\}|\.giant\{[^\r\n]*\})\r?\n", b"", document)
+        return document.replace(b".socials a{width:44px;height:44px;", b".socials a{width:42px;height:42px;")
+
+    updated = without_footer(without_cursor_and_scroll_cue(without_advantage_press(source)))
+    expected = without_footer(without_cursor_and_scroll_cue(baseline))
+    assert updated == expected, "Unexpected reference differences"
 
 html = source.decode("utf-8")
 pages, images = (
