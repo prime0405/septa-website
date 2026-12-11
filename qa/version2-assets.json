@@ -419,18 +419,6 @@
     "bytes": 312230,
     "sha256": "4853fb15c134def084a27aaf283d9bb79ecb56fe1ffdfd36e86cd478fc8bab5d"
   },
-  "film-1-poster.jpg": {
-    "path": "media/film-1-poster.jpg",
-    "mime": "image/jpeg",
-    "bytes": 13652,
-    "sha256": "339379101bfd2b4db6a19ee6884c93aa863368d31f11304b3d73b0e9b5ef80b6"
-  },
-  "film-1.mp4": {
-    "path": "media/film-1.mp4",
-    "mime": "video/mp4",
-    "bytes": 5120341,
-    "sha256": "2420f77ec35d655ade3c716d06317aab3967f7c516efcfdec364613c84b58ad3"
-  },
   "film-2-poster.jpg": {
     "path": "media/film-2-poster.jpg",
     "mime": "image/jpeg",

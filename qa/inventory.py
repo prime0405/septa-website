@@ -43,8 +43,8 @@ pages, images = (registry(html, name) for name in ("pages", "imgs"))
 keyframes = re.findall(r"@keyframes\s+([\w-]+)", html)
 assert (len(pages), len(images), len(set(keyframes))) == (27, 70, 36)
 manifest = json.loads(site.parent.parent.joinpath("qa", "version2-assets.json").read_text(encoding="utf-8"))
-assert len(manifest) == 74
-assert set(manifest) - set(images) == {"film-1.mp4", "film-2.mp4", "film-1-poster.jpg", "film-2-poster.jpg"}
+assert len(manifest) == 72
+assert set(manifest) - set(images) == {"film-2.mp4", "film-2-poster.jpg"}
 for name, entry in manifest.items():
     content = (site.parent / entry["path"]).read_bytes()
     assert len(content) == entry["bytes"] and sha256(content).hexdigest() == entry["sha256"], name
@@ -60,10 +60,13 @@ if len(sys.argv) > 1:
         mime, encoded = uri.removeprefix("data:").split(";base64,")
         assert mime == manifest[name]["mime"]
         assert sha256(b64decode(encoded, validate=True)).hexdigest() == asset_hashes[name], name
-    for index in range(2):
-        film = re.search(r'<script[^>]+id="film-src-' + str(index) + r'" data-poster="data:image/jpeg;base64,([^"]+)">(.*?)</script>', reference, re.S)
-        for name, blob in [(f"film-{index+1}-poster.jpg", film[1]), (f"film-{index+1}.mp4", film[2])]:
-            assert sha256(b64decode(blob.strip(), validate=True)).hexdigest() == manifest[name]["sha256"], name
+    films = re.findall(r'<script[^>]+id="film-src-\d+" data-poster="data:image/jpeg;base64,([^"]+)">(.*?)</script>', reference, re.S)
+    deployed = re.findall(r'<script[^>]+id="film-src-\d+" data-poster="([^"]+)" data-src="([^"]+)"', html)
+    entries = {entry["path"]:entry for entry in manifest.values()}
+    assert len(films) == len(deployed)
+    for original, current in zip(films, deployed):
+        for blob, path in zip(original, current):
+            assert sha256(b64decode(blob.strip(), validate=True)).hexdigest() == entries[path]["sha256"], path
     assert set(keyframes) == set(re.findall(r"@keyframes\s+([\w-]+)", reference)) - {"drip"}
     reference_pages = registry(reference, "pages")
     assert reference_pages.keys() == pages.keys()

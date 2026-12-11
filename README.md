@@ -4,4 +4,4 @@ Serve the static Version 2 site from `public/`. Run `python -m http.server 8000 
 
 The reference page and image registries remain in `public/index.html`. Images, film posters, and MP4s are stored in `public/media/` at their original decoded quality. `qa/version2-assets.json` records each asset's MIME type, byte size, and SHA-256. The film player requests video as needed. The form workflows retain the site's existing preview behavior.
 
-Run `python qa/inventory.py` to verify the deployed source inventory. To compare the route payloads, keyframes, and asset hashes with the supplied Version 2 export, pass its HTML path to the same command. See [verification](qa/verification.md) for the changes and checks.
+Run `python qa/inventory.py` to verify the deployed source inventory. To compare the route payloads, keyframes, and asset hashes with the latest reference export, pass its HTML path to the same command. See [verification](qa/verification.md) for the changes and checks.
