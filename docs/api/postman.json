@@ -1,0 +1,603 @@
+{
+  "info": {
+    "name": "Septa public submission workflows",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run only against an isolated configured environment. Replace challenge variables with fresh action-specific tokens. Vary request keys between independent runs. The upload group uses one shared careerKey and the sample bytes provided."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "requestKey",
+      "value": "{{$randomUUID}}"
+    },
+    {
+      "key": "contactKey",
+      "value": ""
+    },
+    {
+      "key": "careerKey",
+      "value": ""
+    },
+    {
+      "key": "contactToken",
+      "value": ""
+    },
+    {
+      "key": "serviceToken",
+      "value": ""
+    },
+    {
+      "key": "careerToken",
+      "value": ""
+    },
+    {
+      "key": "careerWithCvToken",
+      "value": ""
+    },
+    {
+      "key": "uploadToken",
+      "value": ""
+    },
+    {
+      "key": "uploadAuthorization",
+      "value": ""
+    },
+    {
+      "key": "uploadId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Readiness",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/readiness",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public config",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/config",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/services",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Career roles",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/careers/roles",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contact and replay",
+      "item": [
+        {
+          "name": "Contact received",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/contact",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{contactKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"service\": \"AI product development\",\n  \"message\": \"Synthetic enquiry\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{contactToken}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"contactReference\", pm.response.json().data.reference);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Contact replay",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/contact",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{contactKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"service\": \"AI product development\",\n  \"message\": \"Synthetic enquiry\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{contactToken}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test(\"Same receipt\",()=>pm.expect(pm.response.json().data.reference).to.eql(pm.collectionVariables.get(\"contactReference\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject changed payload for used key",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/contact",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{contactKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"service\": \"AI product development\",\n  \"message\": \"Changed synthetic enquiry\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{contactToken}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invalid contact email",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/contact",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"invalid\",\n  \"service\": \"AI product development\",\n  \"message\": \"Synthetic enquiry\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{contactToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Honeypot rejection",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/contact",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"service\": \"AI product development\",\n  \"message\": \"Synthetic enquiry\",\n  \"consent\": true,\n  \"website\": \"synthetic honeypot test\",\n  \"turnstileToken\": \"{{contactToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid challenge",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/contact",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"service\": \"AI product development\",\n  \"message\": \"Synthetic enquiry\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"invalid\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service request",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/service-requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"service\": \"Traditional Product Development\",\n  \"problem\": \"Synthetic problem\",\n  \"description\": \"Synthetic project\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{serviceToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid service request",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/service-requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"service\": \"Unsupported\",\n  \"problem\": \"Synthetic problem\",\n  \"description\": \"Synthetic project\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{serviceToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Career without CV",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/careers/applications",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"role\": \"Sales Manager\",\n  \"note\": \"Synthetic application\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{careerToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Career with CV",
+      "item": [
+        {
+          "name": "Authorize TXT upload",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/careers/uploads",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{careerKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extension\": \"txt\",\n  \"size\": 12,\n  \"turnstileToken\": \"{{uploadToken}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"uploadAuthorization\",pm.response.json().data.uploadAuthorization);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload synthetic CV",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/careers/uploads",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{careerKey}}"
+              },
+              {
+                "key": "X-Upload-Authorization",
+                "value": "{{uploadAuthorization}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "Synthetic CV"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Quarantined\",()=>pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"uploadId\",pm.response.json().data.uploadId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Career with quarantined CV",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/careers/applications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{careerKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Synthetic QA\",\n  \"email\": \"qa@example.invalid\",\n  \"role\": \"Sales Manager\",\n  \"note\": \"Synthetic application\",\n  \"consent\": true,\n  \"website\": \"\",\n  \"turnstileToken\": \"{{careerWithCvToken}}\",\n  \"uploadId\": \"{{uploadId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reject unsupported extension",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/careers/uploads",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"extension\": \"exe\",\n  \"size\": 12,\n  \"turnstileToken\": \"invalid\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public read denied",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/careers/applications",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

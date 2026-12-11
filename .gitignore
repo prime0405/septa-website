@@ -1,3 +1,7 @@
 /qa/results/
 /.vercel/
 /.chrome-qa/
+
+/node_modules/
+.env*
+!.env.example

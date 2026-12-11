@@ -76,6 +76,11 @@ if len(sys.argv) > 1:
     expected_home = reference_pages["/"]["h"].replace('<span class="scroll-cue">Scroll <i></i></span><span></span>', '')
     expected_home = expected_home.replace('<video muted playsinline preload="auto"', '<video muted playsinline preload="none"')
     assert home == expected_home
+    # Phase 1 updates the service request's draft notice without changing the reference layout.
+    reference_pages["/request"]["h"] = reference_pages["/request"]["h"].replace(
+        "Your answers are saved on this device as a draft until you send the request (stored under <code>septa.request-draft</code>).",
+        "Service and project choices are saved in this tab for up to 30 minutes. Written answers and contact details stay on the current page.",
+    )
     assert all(page == reference_pages[route] for route, page in pages.items() if route != "/")
 
 shell = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
