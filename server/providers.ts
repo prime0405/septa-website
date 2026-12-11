@@ -9,7 +9,7 @@ export class DependencyError extends Error {
   }
 }
 
-export function supabase(config: Configuration, transport = fetch) {
+export function supabase(config: Pick<Configuration, 'SUPABASE_URL' | 'SUPABASE_SERVER_KEY' | 'SEPTA_CV_BUCKET'>, transport = fetch) {
   const headers = new Headers({ apikey: config.SUPABASE_SERVER_KEY });
   if (config.SUPABASE_SERVER_KEY.startsWith('eyJ')) headers.set('Authorization', 'Bearer ' + config.SUPABASE_SERVER_KEY);
   const base = config.SUPABASE_URL.replace(/\/$/, '');

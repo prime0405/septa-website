@@ -15,7 +15,10 @@ async function run() {
   if (command === 'delete') {
     const kind = workflow.parse(value);
     const reference = z.string().regex(/^SEP-(CON|REQ|APP)-[0-9A-F]{24}$/).parse(argument);
-    console.log(await remove(kind, reference) ? 'Submission deleted. Any CV will be picked up by cleanup.' : 'No matching submission.');
+    const removed = await remove(kind, reference);
+    console.log(removed ? 'Submission deleted. Any CV will be picked up by cleanup.' :
+      'No deletion performed. The submission may be absent or a notification may still be processing.');
+    if (!removed) process.exitCode = 1;
     return;
   }
   if (command === 'retention') {
@@ -23,8 +26,9 @@ async function run() {
     const cutoff = z.iso.datetime().parse(argument);
     const rows = await db.rpc<{ reference: string }[]>('septa_retention_candidates', { p_workflow: kind, p_before: cutoff });
     if (flag === '--apply') {
-      for (const row of rows) await remove(kind, row.reference);
-      console.log('Retention batch processed:', rows.length);
+      let deleted = 0;
+      for (const row of rows) if (await remove(kind, row.reference)) deleted++;
+      console.log('Retention batch deleted:', deleted, 'Skipped:', rows.length - deleted);
     } else {
       console.log('Dry run. Submissions eligible in this batch:', rows.length);
     }

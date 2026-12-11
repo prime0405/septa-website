@@ -1,0 +1,62 @@
+# Septa notification operations
+
+The public API commits the submission, consent, receipt, and internal outbox event in a single PostgreSQL transaction. Its `received` response confirms storage. A trusted Node.js command independently claims events and records provider acceptance. There is no worker HTTP route, recipient-status API, attachment delivery, or delivery webhook. The nine public API routes and the browser receipt flow are unchanged.
+
+## Set up the worker
+
+Apply `202612110003_notifications.sql` after both Phase 1 migrations in an approved test database first. The migration preserves submissions and pending outbox rows. Legacy `sent`, `processing`, and `failed` rows have no verified delivery metadata, so the migration marks them failed with `legacy_state` and excludes them from automatic requeue. Reconcile any such rows before launch.
+
+Use Node.js 24 and set the variable names in [the environment example](../.env.example) in a trusted shell or ignored `.env.local`. The worker needs its own server-side `SUPABASE_URL` and `SUPABASE_SERVER_KEY` environment and can run with public collection disabled. Leave `SEPTA_EMAIL_PROVIDER=disabled` until approved. This mode returns before connecting to the database. There is no automatic fallback. Use one selected provider per worker environment and avoid running workers with competing provider selections against the same queue.
+
+- `development` captures rendered synthetic messages in memory and reports counts only. The CLI requires a loopback database and rejects this adapter in production. Use synthetic inboxes and a local Supabase stack to test its normal command entry point.
+- `emailjs`, `smtp`, and `resend` also require `SEPTA_EMAIL_DELIVERY_APPROVED=true`. Use authorised server credentials and a verified sender. The validator rejects recognizable placeholders, common test identifiers, example sender and recipient addresses, and Resend's sample sender domain. It cannot verify account permissions or certify that opaque keys are production credentials.
+- Set `SEPTA_CONTACT_RECIPIENT`, `SEPTA_SERVICE_RECIPIENT`, and `SEPTA_RECRUITMENT_RECIPIENT` to one approved mailbox per workflow. Set `SEPTA_NOTIFICATION_FROM` and optionally `SEPTA_NOTIFICATION_REPLY_TO` to approved mailboxes. Reply-to is centrally configured. Visitor-provided addresses appear in relevant message bodies or as the validated recipient of an approved acknowledgement.
+- `SEPTA_EMAIL_ACKNOWLEDGEMENTS_APPROVED` defaults to false. If enabled, acceptance of an internal notification can enqueue a distinct acknowledgement for that submission. It confirms storage and includes the reference. No response-time, hiring, or service commitments are made, and no marketing API is called. Enabling the flag does not backfill already accepted notifications. Disabling the flag pauses pending acknowledgements. Clear obsolete acknowledgement events before later enabling them again.
+
+Run the worker or operators' commands from a trusted account:
+
+```sh
+npm run notifications -- run
+npm run notifications -- inspect
+npm run notifications -- requeue <event-uuid>
+npm run notifications -- cancel <event-uuid>
+```
+
+Inspection displays counts, oldest pending creation time, expired claim count, and up to 50 references with retry or failure metadata. It excludes submitted answers, email addresses, provider response bodies, and credentials. Cancellation applies to inactive events. Requeue is available for selected known failures once resolved. Ambiguous sends and legacy states require manual reconciliation. Record the evidence in the approved company incident or ticket system. Check provider history using the event identifier, submission reference, and relevant time window. If the provider did accept the message, cancel the held event. If acceptance cannot be ruled out, leave it held or cancel per Septa's procedure. Any separately authorised resend should be handled explicitly with the operator recording the duplicate risk.
+
+## Provider setup
+
+| Provider | Authorised setup |
+|---|---|
+| **EmailJS** | Use an account with **Hybrid** or **Server-side** API access and private-key authorization enabled. The adapter requires `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, and `EMAILJS_PRIVATE_KEY`. Obtain these directly from Septa's administrator. Confirm the connected transport, sender permissions, volume quota, and that a public-key-only caller cannot invoke the chosen dynamic-recipient template. Reusing an account with active browser integrations needs a specific account-security review. Do not reuse embedded browser identifiers or expect the legacy templates to match. [Node.js account settings](https://www.emailjs.com/docs/examples/nodejs/) · [Send request and one-request-per-second limit](https://www.emailjs.com/docs/rest-api/send/) |
+| **Authenticated SMTP** | Supply `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD`. The adapter uses validated TLS certificates and authenticates through implicit TLS on 465 or required STARTTLS on 587. For approved Zoho Mail, use the hostname shown in the mailbox settings for its region and plan, the full mailbox login, an app password if required, and the mailbox or an authorised sender alias. Confirm that the company plan permits the intended low-volume transactional use. Zoho currently documents dynamic external limits of 50–500 messages per rolling hour, an internal limit of 1,000 per hour, and restrictions on burst sending. Its dedicated transactional offering is a separate option. [Zoho SMTP settings](https://www.zoho.com/mail/help/zoho-smtp.html) · [Zoho limits](https://www.zoho.com/mail/help/adminconsole/rates-and-limits.html) |
+| **Resend** | Supply `RESEND_API_KEY` and a verified company sender. The adapter uses the event UUID in an idempotency key, and stores the API message ID on acceptance. Resend documents a 24-hour idempotency period. [Resend idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys) |
+| **Development** | Use synthetic recipient settings. No provider credential or network mail transport is required. The local adapter's simulated acceptance is labelled `development` in the outbox. |
+
+### EmailJS template contract
+
+The configured template must take To from `to_email`, subject from `subject`, and Reply-To from `reply_to`. Use a fixed verified From matching `from_email` or an explicitly authorised dynamic From. The worker passes `message_html` and `message_text`. Use `{{{message_html}}}` only for this worker-rendered and escaped document. Verify the text fallback in the account with an approved staging message before launch. EmailJS documents HTML insertion and a text MIME part. It does not establish that an arbitrary `message_text` variable controls that fallback. Do not enable provider-side auto-reply, attachment features, or contact collection for this template unless separately reviewed. [HTML template insertion](https://www.emailjs.com/docs/faq/can-i-send-html-from-my-code/) · [EmailJS plain-text behavior](https://www.emailjs.com/docs/faq/what-about-plaint-text-emails/)
+
+## Queue lifecycle, retries, and privacy
+
+- State is `pending`, `processing`, `accepted`, `retry_scheduled`, `failed`, or `cancelled`. Accepted records are provider acceptance, not confirmed recipient delivery. SMTP records a stable RFC Message-ID for reconciliation. EmailJS acceptance need not include a provider message ID.
+- PostgreSQL atomically claims an eligible row with `FOR UPDATE SKIP LOCKED`. A random claim token and 90-second lease fence processing and completion. Both the lease and token must be current to finish. The worker processes messages serially, starts at most five events per invocation, uses a 25-second admission window, and bounds each provider call. EmailJS starts at most one event per run and has a database-backed pacing gate for competing invocations.
+- The worker loads only fields needed by each template. It records attempts, timestamps, the provider, a sanitized failure category, and the provider message identifier when available. A keyed fingerprint detects changed message inputs across retries without storing body text. Worker operations and provider pacing are restricted to the server role. Keep the service credential outside the frontend and any public runtime.
+- Retries use exponential backoff from 60 seconds plus up to 29 seconds of jitter, up to five attempts. A provider retry hint can extend the delay. If the hint exceeds the six-hour scheduling bound, the event is held as failed rather than retried early. Known configuration or recipient failures stop. A retry remains pinned to the provider that claimed it, even after the configured provider changes. Review outstanding retries before switching providers.
+- Before sending, the worker persists that acceptance may become uncertain. A crash before that marker can be retried after the lease expires. A crash after the marker, lost response, or uncertain transport outcome requires reconciliation for EmailJS and SMTP. Resend can retry the same request with the same key and fingerprint for up to 23 hours from the original send marker. A change in destination, message inputs, sender configuration, or fingerprint key can cause the worker to hold an event. There is no exactly-once delivery guarantee.
+- User fields are escaped in HTML. Subjects use fixed workflow labels and validated receipt references. CV notices only indicate whether an upload exists. They carry no file bytes, storage keys, download links, notes, or profiles. Acknowledgements omit submitted answers. Submissions and related outbox events are deleted together once active claims finish or expire. Deleting database records does not delete copies already held by mail providers or recipients. Include those copies in the company retention process.
+
+## Hosting and scheduling choices
+
+| Host | Preparation |
+|---|---|
+| **Vercel** | Existing public API routes and frontend remain compatible with the current Node.js 24 configuration. Use a separately approved trusted runner for the worker. Confirm provider egress, especially SMTP, from that runner. Any future scheduled HTTP invocation would need restrictive authentication, method and replay protections. No HTTP worker is included. |
+| **Approved Node.js server** | Invoke the worker via a restricted service account and local scheduler. Protect configuration and monitor failure counts. A server hosting the website also needs an adapter from the existing Fetch handlers to incoming requests, same-origin routing, and a deliberate trusted proxy setup. |
+| **DigitalOcean / PM2** | If still operated by Septa, a supported Node.js 24 instance can run the worker from a restricted local scheduler. Verify actual deployment ownership and SMTP egress. The legacy PM2 and SSH workflows do not host this API as written. |
+| **AWS / CloudFront** | A private scheduler or worker on an approved Node runtime can call the same core. If CloudFront serves the frontend, add an explicit non-cached API origin for `/api/v1/*`, forward the necessary request headers and bodies, and validate the upload limit. Use only a trusted ingress-derived client address and never trust arbitrary forwarded headers. |
+
+No scheduler or new infrastructure is activated by this phase. Before production, verify provider ownership, approved recipients, sender alignment and mail retention, the selected hosting topology, hosted Supabase service-role grants and private storage, CV scanning, and the intake and delivery approval gates. Keep public intake off until Phase 1 launch prerequisites and the company privacy review are complete.
+
+## Verification
+
+`npm run check`, `npm test`, and `npm run test:e2e` cover the implementation with synthetic content and simulated provider responses. The worker tests execute the actual migrations in PGlite. For a separate native locking check, start a fresh, disposable PostgreSQL cluster bound to loopback with user `septa_fixture`, an empty `postgres` database and password authentication. Set `SEPTA_TEST_PSQL`, `SEPTA_TEST_PGPORT`, and the test cluster's `PGPASSWORD` in a trusted shell, then run `node tests/postgres-locks.mjs`. The script installs test roles, schemas and migrations and uses separate psql sessions. Use only a disposable database. Local tests do not validate hosted service quotas, TLS reachability, recipient routing, provider dashboards, or recipient delivery.

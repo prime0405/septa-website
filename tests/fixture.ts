@@ -13,9 +13,7 @@ export const testEnv = {
   SEPTA_LOG_LEVEL: 'silent'
 };
 
-export async function testDatabase() {
-  const db = new PGlite();
-  await db.exec(`
+export const bootstrapSql = `
     create role anon;
     create role authenticated;
     create role service_role bypassrls;
@@ -26,8 +24,14 @@ export async function testDatabase() {
     grant usage on schema storage to anon, authenticated;
     grant all on storage.objects to anon, authenticated;
     create policy existing_grant on storage.objects as permissive for all to anon,authenticated using(true) with check(true);
-  `);
-  for (const version of ['202612110001_phase_one', '202612110002_maintenance']) {
+  `;
+
+export const migrations = ['202612110001_phase_one', '202612110002_maintenance', '202612110003_notifications'];
+
+export async function testDatabase() {
+  const db = new PGlite();
+  await db.exec(bootstrapSql);
+  for (const version of migrations) {
     await db.exec(await readFile(new URL('../supabase/migrations/' + version + '.sql', import.meta.url), 'utf8'));
   }
   const objects = new Map<string, Uint8Array<ArrayBuffer>>();

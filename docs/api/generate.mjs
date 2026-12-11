@@ -49,7 +49,7 @@ for (const [workflow,schema] of Object.entries(submissionSchemas)) {
   fields[name] = input;
   paths['/api/v1/'+workflow] = {post:{
     summary:'Submit '+name,security:[], parameters:[key],
-    description:'Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt.',
+    description:'Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt. A receipt confirms storage and outbox creation. Email runs separately and its status is private.',
     requestBody:{required:true,content:{'application/json':{schema:ref(name),example:examples[name]}}},
     responses:{200:ok(ref('Receipt')),201:ok(ref('Receipt')),...errorResponses}
   }};

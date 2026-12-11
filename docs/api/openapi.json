@@ -495,7 +495,7 @@
             }
           }
         ],
-        "description": "Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt.",
+        "description": "Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt. A receipt confirms storage and outbox creation. Email runs separately and its status is private.",
         "requestBody": {
           "required": true,
           "content": {
@@ -744,7 +744,7 @@
             }
           }
         ],
-        "description": "Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt.",
+        "description": "Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt. A receipt confirms storage and outbox creation. Email runs separately and its status is private.",
         "requestBody": {
           "required": true,
           "content": {
@@ -994,7 +994,7 @@
             }
           }
         ],
-        "description": "Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt.",
+        "description": "Requires a fresh Turnstile token and consent. A confirmed key and matching payload return the original receipt. A receipt confirms storage and outbox creation. Email runs separately and its status is private.",
         "requestBody": {
           "required": true,
           "content": {

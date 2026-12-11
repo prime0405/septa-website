@@ -172,6 +172,6 @@ test('returns a rate limit response and Retry-After when the persistent bucket i
 test('development email adapter captures a notice without network delivery', async () => {
   const captured: EmailNotice[] = [];
   const adapter = localEmailProvider(captured);
-  await adapter.send({ eventId: randomUUID(), to: 'example@example.invalid', subject: 'Synthetic', text: 'Test' });
+  await adapter.send({ eventId: randomUUID(), to: 'example@example.invalid', subject: 'Synthetic', text: 'Test', html: '<p>Test</p>' });
   assert.equal(captured.length, 1);
 });

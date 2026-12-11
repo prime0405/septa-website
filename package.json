@@ -9,14 +9,17 @@
     "check": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "docs:api": "node --experimental-strip-types docs/api/generate.mjs",
+    "notifications": "node --env-file-if-exists=.env.local server/notification-cli.ts",
     "test:e2e": "node --experimental-strip-types --test tests/browser.e2e.ts"
   },
   "dependencies": {
+    "nodemailer": "^10.6.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^24.19.5",
+    "@types/nodemailer": "^8.0.2",
     "playwright": "^1.66.0",
     "typescript": "^5.9.3"
   }
