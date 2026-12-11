@@ -1,21 +1,9 @@
-# Fidelity verification
+# Version 2 fidelity verification
 
-- [x] Parsed the original registry and checked all 27 route definitions, 52 original image payloads and 18 remaining keyframes after removal of the hero scroll cue animation.
-- [x] Checked all route and fragment targets using the exported markup.
-- [x] Verified the two source changes. A selector guard fixes the hash homepage exception, and the router restores the homepage when browser history clears the hash after an inner page.
-- [x] Preserved local-only form behavior and the original route syntax.
-- [x] Compared Chromium page metadata, layout width, typography loading, and selected interaction traces on both the source and implementation.
+The rollback checkpoint is `checkpoint/septa-before-v2` at `8e4d9beff574d7cf6b8c48b72b5078cee1771a5c`. The production HTML downloaded before the upgrade matched that checkout byte for byte.
 
-The original attachment is retained locally as `qa/results/reference.html`. Use the original export to recreate that input. The inventory includes the route structure, anchors, links, controls, interaction attributes, and image digests.
+The Version 2 export contains 27 routes and changes the HTML of 15. It supplies 70 registered images, two posters, and two MP4s. The upgrade keeps 36 unique keyframes after removing the hero scroll cue's drip animation. The decoded files and source metadata are verified by `qa/inventory.py`.
 
-## Reproduce the browser checks
+The approved cursor, manual and automatic Advantage press, and shared footer retain their prior implementations. The original router repairs remain in place. The films use the new reference controls and external range-capable files. The player defers initial video loading until it enters view or receives a play request. Sound requires the sound control. Native fullscreen uses the native pointer and controls. A keyboard-accessible control beside the skip link pauses automatic motion.
 
-Copy the unchanged export to `qa/results/reference.html`, then serve the project root on port 19358 with `python -m http.server 19358 --bind 127.0.0.1`. Start a dedicated Chromium browser with remote debugging on port 19357 and a separate user data directory. Use Node.js 24 and Python with Pillow.
-
-- `python qa/inventory.py qa/results/reference.html` generates the source inventory and checks that changes stay within the expected source regions.
-- `node qa/browser.mjs` captures initial-view screenshots across the desktop, tablet and mobile test matrix and runs interaction checks with motion enabled.
-- Set `SEPTA_FULL_ONLY=1` before running the browser check to capture full desktop pages separately.
-- `python qa/pixels.py` calculates pixel equality per viewport and route. Supply `qa/results/local-full` to process the full-page captures.
-- Pass the production URL, including its trailing slash, to `node qa/browser.mjs` to compare against production.
-
-The screenshot runs use the site's own reduced-motion mode. The separate interaction run allows normal animation. Generated reports and images are under `qa/results/`.
+The two comparison inputs are kept under `qa/results/` as `v2-before.html` and `v2-reference.html`. The prior site's screenshots and recording, Version 2 difference inventory, and browser reports are saved in the same directory.

@@ -32,59 +32,48 @@ class Markup(HTMLParser):
 
 site = Path(__file__).resolve().parents[1] / "public" / "index.html"
 source = site.read_bytes()
-if len(sys.argv) > 1:
-    reference = Path(sys.argv[1]).read_bytes()
-    old = rb"  if (location.hash) { const t = $(location.hash.replace(/[^#\w-]/g, '')); t && t.classList.contains('role') && t.classList.add('open'); }"
-    new = rb"  const roleAnchor = location.hash.replace(/[^#\w-]/g, '');"
-    new += (b"\r\n" if b"\r\n" in reference else b"\n")
-    new += b"  if (roleAnchor.length > 1) { const t = $(roleAnchor); t && t.classList.contains('role') && t.classList.add('open'); }"
-    old_router = b"  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/')) location.reload(); });"
-    new_router = b"  addEventListener('hashchange', () => { if (location.hash.startsWith('#!/') || (!location.hash && cur !== '/')) location.reload(); });"
-    assert reference.count(old) == reference.count(old_router) == 1
-    baseline = reference.replace(old, new).replace(old_router, new_router)
-
-    def without_cursor_and_scroll_cue(document):
-        document = document.replace(b'@media (pointer:fine) and (prefers-reduced-motion:no-preference){', b'')
-        document = re.sub(rb"(?m)^  body\.has-cursor[^\r\n]*cursor:none[^\r\n]*\r?\n", b"", document)
-        document = re.sub(rb"\r?\n\s*body\.has-cursor \.cursor,body\.has-cursor \.cursor-ring\{opacity:1\}(?:\r?\n\})?", b"", document)
-        document = re.sub(rb"(?m)^(?:\.scroll-cue|@keyframes drip)[^\r\n]*\r?\n", b"", document)
-        document = document.replace(rb'<span class=\"scroll-cue\">Scroll <i><\/i><\/span><span><\/span>', b'')
-        document = re.sub(rb"(?m)^@media \(pointer:coarse\)\{\.cs-row-media\{cursor:pointer\}\}\r?\n", b"", document)
-        document = re.sub(rb"(\.cs-row-media\{[^\r\n]*isolation:isolate);cursor:(?:none|pointer)", rb"\1", document)
-        return re.sub(rb"(/\* ---------- cursor ---------- \*/).*?(/\* ---------- talent grid)", rb"\1\2", document, flags=re.S)
-
-    def without_advantage_press(document):
-        document = re.sub(rb"/\* Advantage card press \*/.*?(?=/\* horizontal services \*/)", b"", document, flags=re.S)
-        document = re.sub(rb"  /\* ---------- Advantage card press ---------- \*/.*?(?=  /\* ---------- cursor ---------- \*/)", b"", document, flags=re.S)
-        document = document.replace(b"(c.closest('.adv-press') || c).getBoundingClientRect()", b"c.getBoundingClientRect()")
-        return re.sub(
-            rb'<div class=\\"adv-press\\"( data-reveal[^>]*)><article class=\\"spot\\">(.*?)<\\/article><\\/div>',
-            rb'<article class=\"spot\"\1>\2<\/article>',
-            document,
-        )
-
-    def without_footer(document):
-        document = re.sub(rb"/\* footer \*/.*?(?=/\* responsive \*/)", b"", document, flags=re.S)
-        document = re.sub(rb"<footer class=\"site\">.*?</footer>", b"", document, flags=re.S)
-        document = re.sub(rb"(?m)^(?:  \.foot-grid\{grid-template-columns:1fr(?: 1fr)?\}|\.giant\{[^\r\n]*\})\r?\n", b"", document)
-        return document.replace(b".socials a{width:44px;height:44px;", b".socials a{width:42px;height:42px;")
-
-    updated = without_footer(without_cursor_and_scroll_cue(without_advantage_press(source)))
-    expected = without_footer(without_cursor_and_scroll_cue(baseline))
-    assert updated == expected, "Unexpected reference differences"
-
 html = source.decode("utf-8")
-pages, images = (
-    json.loads(re.search(r'<script[^>]+id="' + name + r'"[^>]*>(.*?)</script>', html, re.S)[1])
-    for name in ("pages", "imgs")
-)
+
+
+def registry(document, name):
+    return json.loads(re.search(r'<script[^>]+id="' + name + r'"[^>]*>(.*?)</script>', document, re.S)[1])
+
+
+pages, images = (registry(html, name) for name in ("pages", "imgs"))
 keyframes = re.findall(r"@keyframes\s+([\w-]+)", html)
-assert (len(pages), len(images), len(set(keyframes))) == (27, 52, 18)
-asset_hashes = {}
-for name, uri in images.items():
-    prefix, encoded = uri.split(",", 1)
-    assert prefix.startswith("data:image/") and prefix.endswith(";base64"), name
-    asset_hashes[name] = sha256(b64decode(encoded, validate=True)).hexdigest()
+assert (len(pages), len(images), len(set(keyframes))) == (27, 70, 36)
+manifest = json.loads(site.parent.parent.joinpath("qa", "version2-assets.json").read_text(encoding="utf-8"))
+assert len(manifest) == 74
+assert set(manifest) - set(images) == {"film-1.mp4", "film-2.mp4", "film-1-poster.jpg", "film-2-poster.jpg"}
+for name, entry in manifest.items():
+    content = (site.parent / entry["path"]).read_bytes()
+    assert len(content) == entry["bytes"] and sha256(content).hexdigest() == entry["sha256"], name
+    if name in images:
+        assert images[name] == entry["path"], name
+asset_hashes = {name: manifest[name]["sha256"] for name in images}
+
+if len(sys.argv) > 1:
+    reference = Path(sys.argv[1]).read_text(encoding="utf-8")
+    original_images = registry(reference, "imgs")
+    assert original_images.keys() == images.keys()
+    for name, uri in original_images.items():
+        mime, encoded = uri.removeprefix("data:").split(";base64,")
+        assert mime == manifest[name]["mime"]
+        assert sha256(b64decode(encoded, validate=True)).hexdigest() == asset_hashes[name], name
+    for index in range(2):
+        film = re.search(r'<script[^>]+id="film-src-' + str(index) + r'" data-poster="data:image/jpeg;base64,([^"]+)">(.*?)</script>', reference, re.S)
+        for name, blob in [(f"film-{index+1}-poster.jpg", film[1]), (f"film-{index+1}.mp4", film[2])]:
+            assert sha256(b64decode(blob.strip(), validate=True)).hexdigest() == manifest[name]["sha256"], name
+    assert set(keyframes) == set(re.findall(r"@keyframes\s+([\w-]+)", reference)) - {"drip"}
+    reference_pages = registry(reference, "pages")
+    assert reference_pages.keys() == pages.keys()
+    home = pages["/"]["h"]
+    home = re.sub(r'<div class="adv-press"( data-reveal[^>]*)><article class="spot">(.*?)</article></div>',
+                  r'<article class="spot"\1>\2</article>', home)
+    expected_home = reference_pages["/"]["h"].replace('<span class="scroll-cue">Scroll <i></i></span><span></span>', '')
+    expected_home = expected_home.replace('<video muted playsinline preload="auto"', '<video muted playsinline preload="none"')
+    assert home == expected_home
+    assert all(page == reference_pages[route] for route, page in pages.items() if route != "/")
 
 shell = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
 routes = {route: Markup(page["h"]) for route, page in pages.items()}

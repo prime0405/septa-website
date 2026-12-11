@@ -1,7 +1,7 @@
 # Septa
 
-Run `python -m http.server 8000 --directory public` from the project root and open http://localhost:8000/. Inner pages use URLs such as http://localhost:8000/#!/about. The site serves the approved HTML export directly. Two source fixes guard an invalid selector on the hash homepage and restore the homepage when browser history returns to its URL without a hash.
+Serve the static Version 2 site from `public/`. Run `python -m http.server 8000 --directory public` for a quick local preview at http://localhost:8000/. Inner pages use hash URLs such as http://localhost:8000/#!/about. Use the existing Vercel deployment to verify HTTP range delivery for the films.
 
-Vercel serves `public/` as a static site. Google Fonts are requested by the original HTML. The forms provide the original local preview feedback and do not send submissions to a server.
+The reference page and image registries remain in `public/index.html`. Images, film posters, and MP4s are stored in `public/media/` at their original decoded quality. `qa/version2-assets.json` records each asset's MIME type, byte size, and SHA-256. The film player requests video as needed. The form workflows retain the site's existing preview behavior.
 
-Run `python qa/inventory.py` to check the embedded inventories. Pass the original HTML path as its optional argument to verify that source differences are limited to the navigation fixes and the cursor, hero cue, Advantage cards and footer updates. See [verification](qa/verification.md) for results.
+Run `python qa/inventory.py` to verify the deployed source inventory. To compare the route payloads, keyframes, and asset hashes with the supplied Version 2 export, pass its HTML path to the same command. See [verification](qa/verification.md) for the changes and checks.
